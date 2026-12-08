@@ -46,7 +46,8 @@ badge (`✅ Available 24/7 — Free, confidential…`). To avoid ever disturbing
 (or any other page text), the script does **not** search for hours by their words.
 It finds each caption only by its **surrounding HTML markup** — specific wrapper
 classes (`header__phone-hours`, `hero-phone-card__hours`, `phone-cta__card-hours`,
-`bottom-cta__hours`, `hero__callnow-btn-hours`) and one specific footer `<p>`.
+`bottom-cta__hours`, `hero__callnow-btn-hours`, `ty-call-hours` under the
+thank-you call button) and one specific footer `<p>`.
 So no matter what you set `SET_TO` to — even "Available 24/7" — it only ever
 rewrites the real phone-hours captions.
 
@@ -68,9 +69,11 @@ rewrites the real phone-hours captions.
 
 ## Current value
 
-**Captions are now set to `Available 24/7`** across funnels and core pages
-(overnight-coverage test). Previous value was `Mon-Fri 9-6 ET`.
+**Captions are now set to `Mon-Fri 9a-7p ET`** across funnels, funnel thank-you
+pages and core pages (set 2026-12-07, matching the hours the call floor answers).
+Previous value was `Available 24/7` (overnight-coverage test), and before that
+`Mon-Fri 9-6 ET`.
 
-**To change back to business hours (or any other hours):** set
-`SET_TO = "Mon-Fri 9-6 ET"` (or whatever you want) and run the script (steps
-above). It's a forward change — all other site work is preserved.
+To change it again, set `SET_TO` to the new text and run the script, then re-run
+`_build_source_funnels.py` and `_build_yt1_variant.py`. It's a forward change;
+all other site work is preserved.

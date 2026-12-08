@@ -1011,13 +1011,13 @@ main {
 .ty-icon-wrap {
   display: flex;
   justify-content: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .ty-icon-circle {
   position: relative;
-  width: 5rem;
-  height: 5rem;
+  width: 3rem;
+  height: 3rem;
 }
 
 .ty-icon-circle__pulse {
@@ -1035,8 +1035,8 @@ main {
 
 .ty-icon-circle__check {
   position: relative;
-  width: 5rem;
-  height: 5rem;
+  width: 3rem;
+  height: 3rem;
   color: var(--amber-500);
 }
 
@@ -1045,7 +1045,7 @@ main {
   font-size: 1.75rem;
   font-weight: 700;
   color: var(--gray-900);
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
 }
 
 @media (min-width: 768px) {
@@ -1055,7 +1055,21 @@ main {
   font-size: 1rem;
   font-weight: 600;
   color: var(--gray-900);
+  margin-bottom: 1rem;
+}
+
+/* Call button sits right under the reference number, hours caption under it.
+   .ty-call-hours is set only by _set_hours.py. */
+.ty-call-wrap {
   margin-bottom: 1.5rem;
+}
+.ty-call-wrap .alt-call-btn {
+  margin-bottom: 0.4rem;
+}
+.ty-call-hours {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-600);
 }
 
 /* Action needed box */
@@ -1258,13 +1272,13 @@ main {
     <!-- End Google Tag Manager (noscript) -->
   <header class="header">
     <div class="header__inner">
-      <a href="/" class="header__logo">
+      <span class="header__logo">
         <img src="/images/logo.png" alt="" class="header__logo-img" width="36" height="36" aria-hidden="true">
         <span class="header__logo-text">
           <span class="header__logo-name">National Benefit Alliance</span>
           <span class="header__logo-tagline">Community Resource Center</span>
         </span>
-      </a>
+      </span>
     </div>
   </header>
 
@@ -1280,11 +1294,7 @@ main {
 
       <h1 class="ty-title">Congratulations!</h1>
       <p class="ty-ref">Your Reference Number: <span id="refNumber">60223</span></p>
-
-      <!-- Action Needed Box -->
-      <div class="ty-action-box">
-        <h2 class="ty-action-box__title">Action Needed</h2>
-        <p class="ty-action-box__text">A case manager has been assigned to you. Call the number below to confirm your details and talk through your situation. This call is completely free and can connect you to assistance options that may help right away.</p>
+      <div class="ty-call-wrap">
         <a href="tel:+12394809440" class="alt-call-btn">
           <span class="alt-call-btn__cta">Call Now to Get Started</span>
           <span class="alt-call-btn__phone-row">
@@ -1292,7 +1302,13 @@ main {
             <span class="alt-call-btn__phone">1-239-480-9440</span>
           </span>
         </a>
-        <p class="ty-expire-note">Your Reference Number will expire in 30 Minutes so please call before expiration or you may need to fill out the form again.</p>
+        <p class="ty-call-hours">Mon-Fri 9a-7p ET</p>
+      </div>
+
+      <!-- Action Needed Box -->
+      <div class="ty-action-box">
+        <h2 class="ty-action-box__title">Action Needed</h2>
+        <p class="ty-action-box__text">A case manager has been assigned to you. Call the number above to confirm your details and talk through your situation. This call is completely free and can connect you to assistance options that may help right away.</p>
       </div>
 
       <p class="ty-tagline">National Benefit Alliance has helped 100s of U.S. residents find assistance resources and options</p>

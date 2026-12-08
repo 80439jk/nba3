@@ -31,7 +31,7 @@ import sys
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  EDIT THIS ONE LINE to change the availability caption everywhere:
-SET_TO = "Available 24/7"
+SET_TO = "Mon-Fri 9a-7p ET"
 # ─────────────────────────────────────────────────────────────────────────────
 
 # The folder Vercel serves, relative to this script.
@@ -45,6 +45,7 @@ HOURS_CLASSES = [
     "hero-phone-card__hours",   # about page hero phone card
     "phone-cta__card-hours",    # about page phone CTA card
     "bottom-cta__hours",        # about page bottom CTA
+    "ty-call-hours",            # funnel thank-you page, under the call button
 ]
 
 # The homepage / stories / clicktrk footer hours sit in a class-less <p> carrying

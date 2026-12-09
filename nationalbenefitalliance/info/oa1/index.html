@@ -574,14 +574,6 @@ main {
   margin-bottom: 1.5rem;
 }
 
-.programs-card__lead {
-  font-size: 1rem;
-  color: var(--gray-600);
-  margin: -1rem 0 1.25rem;
-  line-height: 1.5;
-}
-.trust2-grid:has(> .trust2-badge:only-child) { grid-template-columns: 1fr; justify-items: center; }
-
 .programs-check-list {
   margin-bottom: 2rem;
 }
@@ -1766,16 +1758,16 @@ main {
     <section class="hero">
       <div class="hero__inner">
 
-        <h1 class="hero__headline">Behind on rent or bills? Start with one call.</h1>
+        <h1 class="hero__headline">Need some help financially? Start with one call.</h1>
 
-        <p class="hero__oneliner">Talk to a real person who listens first.<br>No SSN. No fees.</p>
+        <p class="hero__oneliner">Talk to a specialist about your situation.<br>Free, fast, confidential, no commitment.</p>
 
         <div class="hero__card">
           <div class="hero__card-header">
             <div class="hero__card-step">1</div>
             <h2 class="hero__card-title">What's hardest right now?</h2>
           </div>
-          <p class="hero__card-sub">Pick one or more. Your case manager starts here.</p>
+          <p class="hero__card-sub">Pick one or more. We use this to see what may fit.</p>
           <div class="hero__tiles">
             <label class="hero__tile" data-value="food">
               <input type="checkbox" name="needs" value="food">
@@ -1799,7 +1791,7 @@ main {
               <input type="checkbox" name="needs" value="other">
               <span class="hero__tile-check"></span>
               <svg class="hero__tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <span class="hero__tile-label">Other bills (phone, internet, medical)</span>
+              <span class="hero__tile-label">Other</span>
             </label>
           </div>
 
@@ -1871,10 +1863,9 @@ main {
           </div>
 
           <div class="hero__card-trust">
-            <span><span class="hero__card-trust-check">✓</span> A real person, not a bot</span>
+            <span><span class="hero__card-trust-check">✓</span> Free to call</span>
             <span><span class="hero__card-trust-check">✓</span> No SSN needed</span>
-            <span><span class="hero__card-trust-check">✓</span> No fees</span>
-            <span><span class="hero__card-trust-check">✓</span> Hang up any time</span>
+            <span><span class="hero__card-trust-check">✓</span> Takes 2 minutes</span>
           </div>
         </div>
 
@@ -1893,6 +1884,24 @@ main {
             </div>
             <span class="trust2-label">BBB Accredited</span>
           </div>
+          <div class="trust2-badge">
+            <div class="trust2-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <span class="trust2-label">No Cost To Call</span>
+          </div>
+          <div class="trust2-badge">
+            <div class="trust2-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <span class="trust2-label">No SSN Needed</span>
+          </div>
+          <div class="trust2-badge">
+            <div class="trust2-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <span class="trust2-label">Private &amp; Confidential</span>
+          </div>
         </div>
       </div>
     </section>
@@ -1901,16 +1910,14 @@ main {
     <section class="programs-section">
       <div class="programs-section__inner">
         <div class="programs-card">
-          <p class="programs-card__intro">Barely making it, and then one bill tipped it over? You don't have to sort it out alone. A real person can look at your situation and tell you where to start.</p>
+          <p class="programs-card__intro">Whether you're struggling with bills, facing a health challenge, or just trying to make ends meet, there are options available to help that many people didn't even know existed.</p>
           <h2 class="programs-card__title">What One Call Can Cover</h2>
-          <p class="programs-card__lead">Lower some bills to free up room for the rest.</p>
           <div class="programs-check-list">
             <div class="programs-check-item"><svg class="programs-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span class="programs-check-text">Phone &amp; internet bills</span></div>
             <div class="programs-check-item"><svg class="programs-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span class="programs-check-text">Utilities</span></div>
             <div class="programs-check-item"><svg class="programs-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span class="programs-check-text">Car payments</span></div>
             <div class="programs-check-item"><svg class="programs-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span class="programs-check-text">Medical expenses</span></div>
             <div class="programs-check-item"><svg class="programs-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span class="programs-check-text">Education costs</span></div>
-            <div class="programs-check-item"><svg class="programs-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span class="programs-check-text">Health coverage costs</span></div>
           </div>
           <div class="programs-card__cta-wrap">
             <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="programs-card__cta">Start With One Call</a>

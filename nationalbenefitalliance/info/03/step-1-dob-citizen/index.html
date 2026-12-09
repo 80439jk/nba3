@@ -1334,17 +1334,6 @@ main {
           <div class="form-error">Please enter your date of birth</div>
         </div>
 
-        <div class="form-group">
-          <label for="citizenship" class="form-label">Citizenship Status</label>
-          <select name="citizenship" id="citizenship" class="form-select" required>
-            <option value="">Select one</option>
-            <option value="us_citizen">U.S. Citizen</option>
-            <option value="non_citizen_legal">Non-Citizen legally admitted to the U.S.</option>
-            <option value="other">Other</option>
-          </select>
-          <div class="form-error">Please select your citizenship status</div>
-        </div>
-
         <div class="form-actions">
           <a href="/info/03/" class="btn btn-back">Back</a>
           <button type="submit" class="btn btn-next">Continue</button>
@@ -1458,13 +1447,11 @@ document.addEventListener('DOMContentLoaded', function() {
   document.addEventListener('DOMContentLoaded', function() {
     const _d = getFunnelData();
     if (_d.dobDisplay) document.getElementById('dob').value = _d.dobDisplay;
-    restoreField('citizenship');
     document.getElementById('step2Form').addEventListener('submit', function(e) {
       e.preventDefault();
       clearAllErrors();
       let valid = true;
       const dob = document.getElementById('dob');
-      const cit = document.getElementById('citizenship');
       const dobMatch = dob.value.match(/^(\d{2})\s*\/\s*(\d{2})\s*\/\s*(\d{4})$/);
       if (!dobMatch) {
         showError(dob, 'Please enter your date of birth'); valid = false;
@@ -1487,10 +1474,9 @@ document.addEventListener('DOMContentLoaded', function() {
           }
         }
       }
-      if (!cit.value) { showError(cit, 'Please select your citizenship status'); valid = false; }
       if (!valid) return;
       const isoDob = dobMatch[3] + '-' + dobMatch[1] + '-' + dobMatch[2];
-      saveFunnelData({ dob: isoDob, dobDisplay: dob.value, citizenship: cit.value });
+      saveFunnelData({ dob: isoDob, dobDisplay: dob.value });
       window.location.href = '/info/03/step-2-address/';
     });
   });

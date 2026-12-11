@@ -16,7 +16,7 @@ National Benefit Alliance applies for, matches you to, or enrolls you in a gover
 | | |
 |---|---|
 | Landing | `/info/02/` |
-| Steps | `step-1-dob-citizen` → `step-2-address` → `step-3-income-employ` → `step-4-contact` |
+| Steps | `step-1-dob-citizen` → `step-2-address` → `step-3-income-employ` → `step-4-email` → `step-4-contact` (step 5 of 5, submits) |
 | Thank-you | `/info/02/thank-you/` (CRM accepted) · `/info/02/thank-you-2/` (otherwise) |
 | `landing_page` | **`info02`** |
 | Flow, fields, validation | identical to `apply/2` |
@@ -58,6 +58,28 @@ the final-CTA headline, and the step page `<title>`s.
 
 ---
 
+## Email and phone split (2026-12-11)
+
+Email moved to its own step, the way UB `/info/03/` does it. Flow is now 5 steps:
+`step-1-dob-citizen` → `step-2-address` → `step-3-income-employ` → **`step-4-email`** → `step-4-contact`.
+
+- **`step-4-contact/` keeps its folder and URL** (it is now "Step 5 of 5"), because the generator
+  scripts, CLAUDE.md and this README all point at it. Only the labels, progress bars and Back/next
+  links changed. Page `<title>`s keep the landing-counted numbering: email is "Step 5", contact "Step 6".
+- **Email** is saved to `sessionStorage.nba_funnel.email` on the email step and is never put in the
+  URL. The contact step posts it as `email` exactly as before. If it is missing or invalid, the
+  contact step sends the visitor back to the email step.
+- **Consent text** is the owner's Dec 11 wording: an email notice under the email field (no checkbox)
+  and a phone paragraph plus a separate unchecked "I agree" checkbox on the contact step. The old
+  combined text, including the "marketing partners" email sentence, is gone. The company name
+  ("National Benefit Alliance") appears once in each consent paragraph.
+- **Submit button** reads "Continue", to match the consent wording.
+- **Generators not updated yet.** `_build_source_funnels.py` and `_build_yt1_variant.py` copy a fixed
+  list of 7 pages from here and do not know about `step-4-email/`. Re-running them as they are would
+  ship a step 3 that links to a missing page. Add `step-4-email/index.html` to their page lists first.
+
+---
+
 ## What was deliberately NOT changed
 
 Touching any of these needs owner approval — see `CLAUDE.md` "Non-negotiables".
@@ -69,8 +91,8 @@ Touching any of these needs owner approval — see `CLAUDE.md` "Non-negotiables"
 - **GTM**, `dataLayer`, `ty-call-btn` class, no `onclick` on any `tel:` link.
 - **Bot detection:** honeypot `hp_website`, time-trap `form_duration_ms`.
 - **TrustedForm** cert capture.
-- **TCPA consent checkbox and its text** — legal text tied to 10DLC registration. Left byte-identical
-  to `apply/2` by owner instruction.
+- **TCPA consent checkbox.** Still a real, unchecked, required checkbox. Its text was replaced on
+  2026-12-11 by owner instruction (see "Email and phone split" below).
 - **The form field set**, including `Citizenship Status`. `CLAUDE.md`: all live funnels must post an
   identical field set or attribution drifts silently. `needs[]` is posted, same as `apply/2`.
 - **`noindex, nofollow`** on all 7 pages. Confirmed not in `sitemap-main.xml` — keep it that way.

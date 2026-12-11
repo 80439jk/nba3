@@ -79,6 +79,12 @@ LANDING_EDITS = [
      f'            <div class="programs-check-item">{CHECK}<span class="programs-check-text">Health coverage costs</span></div>'),
 ]
 
+# Last-step submit button: info/03 reads "Submit" (owner, Dec 10). Thank-you buttons stay as info/02.
+STEP4_EDITS = [
+    ('<button type="submit" class="btn btn-next" id="submitBtn">Finish — Get My Reference Number</button>',
+     '<button type="submit" class="btn btn-next" id="submitBtn">Submit</button>'),
+]
+
 # The three badges that repeated the trust row are removed; BBB Accredited stays.
 BADGE_LABELS = ["No Cost To Call", "No SSN Needed", "Private &amp; Confidential"]
 
@@ -114,6 +120,12 @@ def main():
         if n != 1:
             sys.exit(f"STOP: landing: badge {label!r} found {n} times")
     landing.write_text(t, encoding="utf-8")
+
+    step4 = DST / "step-4-contact" / "index.html"
+    t = step4.read_text(encoding="utf-8")
+    for old, new in STEP4_EDITS:
+        t = swap(t, old, new, "step-4-contact")
+    step4.write_text(t, encoding="utf-8")
 
     # Safety: nothing left pointing at info/02, and info/03 posts its own landing_page.
     for p in pages:

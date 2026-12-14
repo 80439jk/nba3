@@ -1369,9 +1369,10 @@ main {
 
         <div class="form-actions">
           <a href="/info/03/step-2-address/" class="btn btn-back">Back</a>
-          <button type="submit" class="btn btn-next" id="emailNextBtn" disabled>Continue</button>
+          <button type="submit" class="btn btn-next">Continue</button>
         </div>
-        <p class="security-note" style="font-weight:700;">Your info is secure and private. No commitment.</p>
+        <p class="security-note">No commitment. Just a free phone call.</p>
+        <p class="security-note">Your info is private and secure.</p>
       </form>
     </div>
   </main>
@@ -1476,12 +1477,6 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   document.addEventListener('DOMContentLoaded', function() {
     restoreField('email');
-    const emailBox = document.getElementById('email');
-    const emailNext = document.getElementById('emailNextBtn');
-    const syncEmailBtn = function() { emailNext.disabled = !emailValid(emailBox.value); };
-    emailBox.addEventListener('input', syncEmailBtn);
-    emailBox.addEventListener('change', syncEmailBtn);
-    syncEmailBtn();
     document.getElementById('stepEmailForm').addEventListener('submit', function(e) {
       e.preventDefault();
       clearAllErrors();

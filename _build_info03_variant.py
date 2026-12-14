@@ -88,6 +88,12 @@ LANDING_EDITS = [
 
 # ---- Email / phone split (owner, Dec 11-12). Consent text is the owner's legal wording,
 # word for word. Do not edit it for style. The phone text names the "Continue" button. ----
+# Owner, Dec 14: the two lines under the button on every step after the landing page.
+OLD_NOTES = ('<p class="security-note">No credit check. No commitment. Just a free phone call.</p>',
+             '<p class="security-note">Your information is secure and will only be used to help identify assistance options for your call.</p>')
+NOTES = ('        <p class="security-note">No commitment. Just a free phone call.</p>\n'
+         '        <p class="security-note">Your info is private and secure.</p>')
+
 EMAIL_CONSENT = ('By providing your email address, you agree that National Benefit Alliance may send you emails '
                  'regarding your inquiry, available assistance options, and related services. You may '
                  'unsubscribe from marketing emails at any time. See our <a href="/privacy/" target="_blank">Privacy Policy</a>.')
@@ -233,20 +239,10 @@ def build_split():
                      "      const emailVal = email.value.trim();\n"
                      "      if (!emailValid(emailVal)) { showError(email, 'Please enter a valid email'); return; }\n"
                      "      saveFunnelData({ email: emailVal });\n", nm)
-    # Owner, Dec 14: Continue stays gray until a valid email is typed.
-    e = swap(e, '<button type="submit" class="btn btn-next">Continue</button>',
-             '<button type="submit" class="btn btn-next" id="emailNextBtn" disabled>Continue</button>', nm)
-    e = swap(e, "    restoreField('email');\n",
-             "    restoreField('email');\n"
-             "    const emailBox = document.getElementById('email');\n"
-             "    const emailNext = document.getElementById('emailNextBtn');\n"
-             "    const syncEmailBtn = function() { emailNext.disabled = !emailValid(emailBox.value); };\n"
-             "    emailBox.addEventListener('input', syncEmailBtn);\n    emailBox.addEventListener('change', syncEmailBtn);\n"
-             "    syncEmailBtn();\n", nm)
-    # Owner, Dec 14: one bold trust line in place of the two notes.
+    # Owner, Dec 14: the two lines under the button, same on every step after the landing page.
     e = swap(e, '        <p class="security-note">No credit check. No commitment. Just a free phone call.</p>\n'
                 '        <p class="security-note">Your information is secure and will only be used to help identify assistance options for your call.</p>',
-             '        <p class="security-note" style="font-weight:700;">Your info is secure and private. No commitment.</p>', nm)
+             NOTES, nm)
     page(nm).parent.mkdir()
     page(nm).write_text(e, encoding="utf-8")
 
@@ -268,19 +264,16 @@ def build_split():
             <input type="checkbox" name="tcpaConsent" id="tcpaConsent" required />
             <label for="tcpaConsent" class="tcpa-label">I agree to receive the calls and text messages described above.</label>
           </div>
+          <div class="form-error" id="tcpaError">Please check the box to continue</div>
 ''', nm)
-    # Owner, Dec 14: the button stays grayed out until the consent box is checked.
-    t = swap(t, 'id="submitBtn">Continue</button>', 'id="submitBtn" disabled>Continue</button>', nm)
+    # Owner, Dec 14: every error shows on the form in red (text plus outline), never a pop-up box.
+    t = swap(t, "        alert('Please agree to the terms to continue.');\n",
+             "        tcpa.classList.add('error');\n        document.getElementById('tcpaError').classList.add('show');\n", nm)
+    t = swap(t, ".form-error.show {\n  display: block;\n}\n",
+             ".form-error.show {\n  display: block;\n}\n\n.tcpa-checkbox input.error {\n  outline: 2px solid #dc2626;\n  outline-offset: 2px;\n}\n", nm)
     t = swap(t, '        <p class="security-note">No credit check. No commitment. Just a free phone call.</p>\n'
                 '          <p class="security-note">Your information is secure and will only be used to help identify assistance options for your call.</p>',
-             '        <p class="security-note" style="font-weight:700;">Your info is secure and private. No commitment.</p>', nm)
-    t = swap(t, "    if (d.tcpaConsent) document.getElementById('tcpaConsent').checked = true;\n",
-             "    if (d.tcpaConsent) document.getElementById('tcpaConsent').checked = true;\n"
-             "    const consentBox = document.getElementById('tcpaConsent');\n"
-             "    const submitBtnEl = document.getElementById('submitBtn');\n"
-             "    const syncSubmit = function() { submitBtnEl.disabled = !consentBox.checked; };\n"
-             "    consentBox.addEventListener('change', syncSubmit);\n"
-             "    syncSubmit();\n", nm)
+             NOTES, nm)
     page(nm).write_text(t, encoding="utf-8")
 
 
@@ -314,6 +307,11 @@ def main():
     landing.write_text(t, encoding="utf-8")
 
     build_split()
+    for nm in ("step-1-dob-citizen", "step-2-address"):
+        p = DST / nm / "index.html"
+        t = p.read_text(encoding="utf-8")
+        t = swap(t, "        " + OLD_NOTES[0] + "\n        " + OLD_NOTES[1], NOTES, nm)
+        p.write_text(t, encoding="utf-8")
     pages = sorted(DST.rglob("index.html"))
 
     # Safety: nothing left pointing at info/02, and info/03 posts its own landing_page.

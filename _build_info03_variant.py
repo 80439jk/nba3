@@ -233,6 +233,20 @@ def build_split():
                      "      const emailVal = email.value.trim();\n"
                      "      if (!emailValid(emailVal)) { showError(email, 'Please enter a valid email'); return; }\n"
                      "      saveFunnelData({ email: emailVal });\n", nm)
+    # Owner, Dec 14: Continue stays gray until a valid email is typed.
+    e = swap(e, '<button type="submit" class="btn btn-next">Continue</button>',
+             '<button type="submit" class="btn btn-next" id="emailNextBtn" disabled>Continue</button>', nm)
+    e = swap(e, "    restoreField('email');\n",
+             "    restoreField('email');\n"
+             "    const emailBox = document.getElementById('email');\n"
+             "    const emailNext = document.getElementById('emailNextBtn');\n"
+             "    const syncEmailBtn = function() { emailNext.disabled = !emailValid(emailBox.value); };\n"
+             "    emailBox.addEventListener('input', syncEmailBtn);\n    emailBox.addEventListener('change', syncEmailBtn);\n"
+             "    syncEmailBtn();\n", nm)
+    # Owner, Dec 14: one bold trust line in place of the two notes.
+    e = swap(e, '        <p class="security-note">No credit check. No commitment. Just a free phone call.</p>\n'
+                '        <p class="security-note">Your information is secure and will only be used to help identify assistance options for your call.</p>',
+             '        <p class="security-note" style="font-weight:700;">Your info is secure and private. No commitment.</p>', nm)
     page(nm).parent.mkdir()
     page(nm).write_text(e, encoding="utf-8")
 
@@ -257,6 +271,9 @@ def build_split():
 ''', nm)
     # Owner, Dec 14: the button stays grayed out until the consent box is checked.
     t = swap(t, 'id="submitBtn">Continue</button>', 'id="submitBtn" disabled>Continue</button>', nm)
+    t = swap(t, '        <p class="security-note">No credit check. No commitment. Just a free phone call.</p>\n'
+                '          <p class="security-note">Your information is secure and will only be used to help identify assistance options for your call.</p>',
+             '        <p class="security-note" style="font-weight:700;">Your info is secure and private. No commitment.</p>', nm)
     t = swap(t, "    if (d.tcpaConsent) document.getElementById('tcpaConsent').checked = true;\n",
              "    if (d.tcpaConsent) document.getElementById('tcpaConsent').checked = true;\n"
              "    const consentBox = document.getElementById('tcpaConsent');\n"

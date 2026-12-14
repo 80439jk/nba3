@@ -1528,7 +1528,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // without a valid email, so send the visitor back rather than lose it.
   function savedEmailValid() {
     const e = (getFunnelData().email || '').trim();
-    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e) && !e.includes('..') && !e.includes('.@') && !e.includes('@.');
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e) && !e.includes('..') && !e.includes('.@') && !e.includes('@.') && !e.startsWith('.');
   }
 
   document.addEventListener('DOMContentLoaded', function() {

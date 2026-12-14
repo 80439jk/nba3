@@ -1473,7 +1473,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // The contact step posts it as `email`, as before.
   function emailValid(v) {
     const e = (v || '').trim();
-    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e) && !e.includes('..') && !e.includes('.@') && !e.includes('@.');
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e) && !e.includes('..') && !e.includes('.@') && !e.includes('@.') && !e.startsWith('.');
   }
   document.addEventListener('DOMContentLoaded', function() {
     restoreField('email');

@@ -96,7 +96,7 @@ PHONE_CONSENT = ('By checking this box and clicking "Continue," I provide my ele
                  '<a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>.')
 
 EMAIL_TEST = ("/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/.test(e) && "
-              "!e.includes('..') && !e.includes('.@') && !e.includes('@.')")
+              "!e.includes('..') && !e.includes('.@') && !e.includes('@.') && !e.startsWith('.')")
 
 
 def progress(old_n, old_pct, new_n, new_pct):

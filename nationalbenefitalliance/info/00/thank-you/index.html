@@ -81,8 +81,38 @@
   --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1);
   --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-head: 'Poppins', 'Inter', sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-head: 'Poppins', 'Poppins Fallback', 'Inter', 'Inter Fallback', sans-serif;
+}
+
+/* Fallback fonts sized to match Inter and Poppins, so text does not move when the web fonts load (CLS fix).
+   Regular and bold have their own sizes: one size for both made headings wrap differently. */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 400 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  ascent-override: 90.54%;
+  descent-override: 22.54%;
+  line-gap-override: 0%;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  ascent-override: 95.44%;
+  descent-override: 23.76%;
+  line-gap-override: 0%;
+  size-adjust: 101.5%;
+}
+@font-face {
+  font-family: 'Poppins Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  ascent-override: 97.49%;
+  descent-override: 32.5%;
+  line-gap-override: 9.29%;
+  size-adjust: 107.7%;
 }
 
 * {

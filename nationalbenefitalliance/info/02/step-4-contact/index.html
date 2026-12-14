@@ -66,22 +66,34 @@
   --font-head: 'Poppins', 'Poppins Fallback', 'Inter', 'Inter Fallback', sans-serif;
 }
 
-/* Fallback fonts sized to match Inter and Poppins, so text does not move when the web fonts load (CLS fix, Dec 11). */
+/* Fallback fonts sized to match Inter and Poppins, so text does not move when the web fonts load (CLS fix).
+   Regular and bold have their own sizes: one size for both made headings wrap differently. */
 @font-face {
   font-family: 'Inter Fallback';
+  font-weight: 400 500;
   src: local('Arial'), local('ArialMT'), local('Liberation Sans');
-  ascent-override: 90.20%;
-  descent-override: 22.48%;
+  ascent-override: 90.54%;
+  descent-override: 22.54%;
   line-gap-override: 0%;
-  size-adjust: 107.40%;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  ascent-override: 95.44%;
+  descent-override: 23.76%;
+  line-gap-override: 0%;
+  size-adjust: 101.5%;
 }
 @font-face {
   font-family: 'Poppins Fallback';
-  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
-  ascent-override: 93.62%;
-  descent-override: 31.21%;
-  line-gap-override: 8.92%;
-  size-adjust: 112.16%;
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  ascent-override: 97.49%;
+  descent-override: 32.5%;
+  line-gap-override: 9.29%;
+  size-adjust: 107.7%;
 }
 
 * {

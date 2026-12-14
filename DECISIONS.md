@@ -26,7 +26,8 @@ description), **this file reflects the live system** and wins.
   front end ever sends a blank one, so nothing reaches `leads`/CallTools/Caliber without it.
 - **Validation parity (client == server).** The email + phone validators on `/apply/2` **and**
   `/apply/3` must match the edge function exactly. Email rejects the base-regex failures plus
-  consecutive dots (`..`), dot-before-at (`.@`), and at-before-dot (`@.`). Phone is NANP + a
+  consecutive dots (`..`), dot-before-at (`.@`), at-before-dot (`@.`), and a leading dot
+  (`.jane@`, added 2026-12-14; ship the pages before the edge function). Phone is NANP + a
   **US-only area-code allowlist** (excludes Canada/territories). Bad inputs go to `bot_drops`,
   not CallTools.
 

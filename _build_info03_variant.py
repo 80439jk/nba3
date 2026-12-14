@@ -3,23 +3,26 @@
 Build nationalbenefitalliance/info/03/ — a Google-only A/B variant of info/02.
 
 info/03 is info/02 with a new LANDING PAGE copy (the blueprint copy: new headline,
-subhead, tile helper, trust row, intro, What One Call Can Cover). The steps and
-thank-you pages are identical to info/02 apart from their paths, so the test
-measures the landing page only.
+subhead, tile helper, trust row, intro, What One Call Can Cover), and (owner, Dec 12)
+email and phone collected on separate steps with the new consent wording. The split is
+for info/03 ONLY. info/02 and its clones keep email and phone on one step.
 
 What it does
-  1. Deletes info/03 and copies info/02 -> info/03 fresh (README.md not copied).
+  1. Deletes info/03 and copies info/02 -> info/03 fresh (info/03/README.md is kept).
      info/03 is generated: do not hand-edit it. Change this script and run it again.
   2. Repoints internal funnel paths /info/02/ -> /info/03/.
   3. Sets landing_page: 'info02' -> 'info03' (the A/B readout in leads).
   4. Applies the landing copy edits to info/03/index.html only.
+  5. Splits email and phone: adds step-4-email/ (built from step 3's page) between
+     step 3 and step-4-contact/, and removes email and last name from step-4-contact/.
 
 Not changed, on purpose:
   - info/02 and its generated clones (bg1, oa1, yt1, fb01). Nothing outside info/03.
   - phone numbers and tel: links. info/03 uses the same Google lines as info/02
     (header 1-813-556-9954, thank-you 1-813-560-8063, shared popup 1-813-556-9953),
     so no new Call Conversion is needed.
-  - GTM, dataLayer, ty-call-btn, honeypot, time-trap, TrustedForm, TCPA checkbox, form fields.
+  - GTM, dataLayer, ty-call-btn, honeypot, time-trap, TrustedForm. The lead payload keeps the
+    same keys; `last_name` is sent blank because the field was removed.
 
 Every edit must apply exactly as many times as expected, or the script stops.
 Usage:  python3 _build_info03_variant.py
@@ -79,10 +82,57 @@ LANDING_EDITS = [
      f'            <div class="programs-check-item">{CHECK}<span class="programs-check-text">Health coverage costs</span></div>'),
 ]
 
-# Last-step submit button: info/03 reads "Submit" (owner, Dec 10). Thank-you buttons stay as info/02.
+# ---- Email / phone split (owner, Dec 11-12). Consent text is the owner's legal wording,
+# word for word. Do not edit it for style. The phone text names the "Continue" button. ----
+EMAIL_CONSENT = ('By providing your email address, you agree that National Benefit Alliance may send you emails '
+                 'regarding your inquiry, available utility assistance options, and related services. You may '
+                 'unsubscribe from marketing emails at any time. See our <a href="/privacy/" target="_blank">Privacy Policy</a>.')
+PHONE_CONSENT = ('By checking this box and clicking "Continue," I provide my electronic signature and expressly consent '
+                 'to receive marketing calls and text messages from National Benefit Alliance at the telephone number '
+                 'provided, including calls and text messages using automated technology, an automatic telephone dialing '
+                 'system, or prerecorded or artificial voice messages. Consent is not a condition of purchasing any goods '
+                 'or services. Message and data rates may apply. Message frequency may vary. I may revoke my consent at any '
+                 'time by replying STOP to text messages or using another reasonable method. See our '
+                 '<a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>.')
+
+EMAIL_TEST = ("/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/.test(e) && "
+              "!e.includes('..') && !e.includes('.@') && !e.includes('@.')")
+
+
+def progress(old_n, old_pct, new_n, new_pct):
+    """Step label, percent label and bar width, as (old, new) edits."""
+    return [
+        (f'<span class="progress-row__left">Step {old_n} of 4</span>', f'<span class="progress-row__left">Step {new_n} of 5</span>'),
+        (f'<span class="progress-row__right">{old_pct}% complete</span>', f'<span class="progress-row__right">{new_pct}% complete</span>'),
+        (f'<div class="progress-fill" style="width: {old_pct}%;"></div>', f'<div class="progress-fill" style="width: {new_pct}%;"></div>'),
+    ]
+
+
+STEP1_EDITS = progress(1, 25, 1, 20)
+STEP2_EDITS = progress(2, 50, 2, 40)
+STEP3_EDITS = progress(3, 75, 3, 60) + [
+    ("window.location.href = '/info/03/step-4-contact/';", "window.location.href = '/info/03/step-4-email/';"),
+]
+
 STEP4_EDITS = [
-    ('<button type="submit" class="btn btn-next" id="submitBtn">Finish — Get My Reference Number</button>',
-     '<button type="submit" class="btn btn-next" id="submitBtn">Submit</button>'),
+    ('<title>Step 5: Contact Information', '<title>Step 6: Contact Information'),
+    ('<span class="progress-row__left">Step 4 of 4</span>', '<span class="progress-row__left">Step 5 of 5</span>'),
+    ('<a href="/info/03/step-3-income-employ/" class="btn btn-back">', '<a href="/info/03/step-4-email/" class="btn btn-back">'),
+    # The phone consent wording says clicking "Continue", so the button must say Continue.
+    ('id="submitBtn">Finish — Get My Reference Number</button>', 'id="submitBtn">Continue</button>'),
+    ("  document.addEventListener('DOMContentLoaded', function() {\n    ['firstName','lastName','email','phone'].forEach(restoreField);",
+     "  // Email comes from the email step (nba_funnel.email). The backend drops a lead\n"
+     "  // without a valid email, so send the visitor back rather than lose it.\n"
+     "  function savedEmailValid() {\n    const e = (getFunnelData().email || '').trim();\n    return " + EMAIL_TEST + ";\n  }\n\n"
+     "  document.addEventListener('DOMContentLoaded', function() {\n"
+     "    if (!savedEmailValid()) { location.replace('/info/03/step-4-email/'); return; }\n"
+     "    ['firstName','phone'].forEach(restoreField);"),
+    ("      const lastName = document.getElementById('lastName');\n      const email = document.getElementById('email');\n", ""),
+    ("      if (!lastName.value.trim()) { showError(lastName, 'Please enter your last name'); valid = false; }\n", ""),
+    ("      if (!valid) return;\n\n      // Save final fields\n",
+     "      if (!valid) return;\n      if (!savedEmailValid()) { location.replace('/info/03/step-4-email/'); return; }\n\n"
+     "      // Save final fields (email was saved on the email step)\n"),
+    ("        lastName: lastName.value.trim(),\n        email: email.value.trim(),\n", ""),
 ]
 
 # The three badges that repeated the trust row are removed; BBB Accredited stays.
@@ -96,10 +146,112 @@ def swap(text, old, new, page, expect=1):
     return text.replace(old, new)
 
 
+def swap_between(text, start, end, new, page):
+    """Replace from `start` up to (not including) the next `end`."""
+    if text.count(start) != 1:
+        sys.exit(f"STOP: {page}: expected 1 of {start[:70]!r}, found {text.count(start)}")
+    i = text.index(start)
+    j = text.find(end, i)
+    if j < 0:
+        sys.exit(f"STOP: {page}: no {end[:70]!r} after {start[:70]!r}")
+    return text[:i] + new + text[j:]
+
+
+def build_split():
+    """Email on its own step, then first name + phone. info/03 only."""
+    def page(name):
+        return DST / name / "index.html"
+
+    step3 = page("step-3-income-employ").read_text(encoding="utf-8")   # before its own edits
+    contact = page("step-4-contact").read_text(encoding="utf-8")
+
+    for name, edits in (("step-1-dob-citizen", STEP1_EDITS), ("step-2-address", STEP2_EDITS),
+                        ("step-3-income-employ", STEP3_EDITS)):
+        t = page(name).read_text(encoding="utf-8")
+        for old, new in edits:
+            t = swap(t, old, new, name)
+        page(name).write_text(t, encoding="utf-8")
+
+    # --- email step: step 3's page with its own form ---
+    nm = "step-4-email"
+    css_start, css_end = "/* ========== TCPA CONSENT ========== */", "/* ========== "
+    i = contact.index(css_start)
+    consent_css = contact[i:contact.index(css_end, i + len(css_start))]
+    e = step3
+    i = e.index(css_start)
+    e = e[:i] + consent_css + e[e.index(css_end, i + len(css_start)):]
+    # Same small-screen size as the phone consent, so the two notices match.
+    phone_css = "  .tcpa-group { margin-top: 0.5rem; }\n  .tcpa-label { font-size: 0.5875rem; line-height: 1.15; }\n"
+    if phone_css not in contact:
+        sys.exit("STOP: step-4-contact: small-screen consent size changed; update phone_css to match")
+    e = swap(e, "  .how-grid {\n    grid-template-columns: 1fr;\n  }\n}\n\n  </style>",
+             "  .how-grid {\n    grid-template-columns: 1fr;\n  }\n\n" + phone_css + "}\n\n  </style>", nm)
+    e = swap(e, "<title>Step 4: Household & Income — National Benefit Alliance</title>",
+             "<title>Step 5: Email Address - National Benefit Alliance</title>", nm)
+    for old, new in progress(3, 75, 4, 80):
+        e = swap(e, old, new, nm)
+    e = swap_between(e, '<h1 class="form-title">', '        <div class="form-actions">', f'''<h1 class="form-title">Email Address</h1>
+
+      <form id="stepEmailForm" novalidate>
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" name="email" id="email" class="form-input" placeholder="john@example.com" autocomplete="email" required />
+          <div class="form-error">Please enter a valid email address</div>
+        </div>
+
+        <!-- Email consent. Plain text, no checkbox. -->
+        <div class="tcpa-group">
+          <p class="tcpa-label" id="emailConsentText" style="margin:0;">{EMAIL_CONSENT}</p>
+        </div>
+
+''', nm)
+    e = swap(e, '<a href="/info/03/step-2-address/" class="btn btn-back">', '<a href="/info/03/step-3-income-employ/" class="btn btn-back">', nm)
+    e = swap_between(e, "  document.addEventListener('DOMContentLoaded', function() {\n    restoreField('annualIncome');",
+                     "      window.location.href = '/info/03/step-4-contact/';",
+                     "  // Email is kept in sessionStorage (nba_funnel.email), never in the URL.\n"
+                     "  // The contact step posts it as `email`, as before.\n"
+                     "  function emailValid(v) {\n    const e = (v || '').trim();\n    return " + EMAIL_TEST + ";\n  }\n"
+                     "  document.addEventListener('DOMContentLoaded', function() {\n"
+                     "    restoreField('email');\n"
+                     "    document.getElementById('stepEmailForm').addEventListener('submit', function(e) {\n"
+                     "      e.preventDefault();\n      clearAllErrors();\n"
+                     "      const email = document.getElementById('email');\n"
+                     "      const emailVal = email.value.trim();\n"
+                     "      if (!emailValid(emailVal)) { showError(email, 'Please enter a valid email'); return; }\n"
+                     "      saveFunnelData({ email: emailVal });\n", nm)
+    page(nm).parent.mkdir()
+    page(nm).write_text(e, encoding="utf-8")
+
+    # --- contact step: first name + phone, new phone consent ---
+    nm = "step-4-contact"
+    t = contact
+    for old, new in STEP4_EDITS:
+        t = swap(t, old, new, nm)
+    t = swap_between(t, "      const emailVal = email.value.trim();\n", "      const phoneDigits =", "", nm)
+    t = swap_between(t, '        <div class="form-row">\n', '        <div class="form-group">\n          <label for="phone"', '''        <div class="form-group">
+          <label for="firstName" class="form-label">First Name</label>
+          <input type="text" name="firstName" id="firstName" class="form-input" placeholder="John" required />
+          <div class="form-error">Please enter your first name</div>
+        </div>
+
+''', nm)
+    t = swap_between(t, '          <div class="tcpa-checkbox">\n', "        </div>\n\n        <!-- Anti-bot honeypot", f'''          <p class="tcpa-label" id="tcpaText" style="margin:0 0 0.5rem;">{PHONE_CONSENT}</p>
+          <div class="tcpa-checkbox">
+            <input type="checkbox" name="tcpaConsent" id="tcpaConsent" required />
+            <label for="tcpaConsent" class="tcpa-label">I agree to receive the calls and text messages described above.</label>
+          </div>
+''', nm)
+    page(nm).write_text(t, encoding="utf-8")
+
+
 def main():
+    readme = DST / "README.md"
+    readme_text = readme.read_text(encoding="utf-8") if readme.exists() else None
     if DST.exists():
         shutil.rmtree(DST)
     shutil.copytree(SRC, DST, ignore=shutil.ignore_patterns("README.md"))
+    if readme_text is not None:
+        readme.write_text(readme_text, encoding="utf-8")
 
     pages = sorted(DST.rglob("index.html"))
     for p in pages:
@@ -121,18 +273,15 @@ def main():
             sys.exit(f"STOP: landing: badge {label!r} found {n} times")
     landing.write_text(t, encoding="utf-8")
 
-    step4 = DST / "step-4-contact" / "index.html"
-    t = step4.read_text(encoding="utf-8")
-    for old, new in STEP4_EDITS:
-        t = swap(t, old, new, "step-4-contact")
-    step4.write_text(t, encoding="utf-8")
+    build_split()
+    pages = sorted(DST.rglob("index.html"))
 
     # Safety: nothing left pointing at info/02, and info/03 posts its own landing_page.
     for p in pages:
         t = p.read_text(encoding="utf-8")
         if "/info/02" in t or "'info02'" in t:
             sys.exit(f"STOP: {p.relative_to(ROOT)} still points at info/02")
-    print(f"info/03 built: {len(pages)} pages, landing copy applied.")
+    print(f"info/03 built: {len(pages)} pages, landing copy and email/phone split applied.")
 
 
 if __name__ == "__main__":

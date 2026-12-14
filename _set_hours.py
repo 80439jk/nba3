@@ -31,7 +31,7 @@ import sys
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  EDIT THIS ONE LINE to change the availability caption everywhere:
-SET_TO = "Mon-Fri 9a-7p ET"
+SET_TO = "Mon-Thu 9a-7p | Fri 9a-6p ET"
 # ─────────────────────────────────────────────────────────────────────────────
 
 # The folder Vercel serves, relative to this script.

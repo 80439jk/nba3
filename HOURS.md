@@ -69,9 +69,9 @@ rewrites the real phone-hours captions.
 
 ## Current value
 
-**Captions are now set to `Mon-Fri 9a-7p ET`** across funnels, funnel thank-you
-pages and core pages (set 2026-12-07, matching the hours the call floor answers).
-Previous value was `Available 24/7` (overnight-coverage test), and before that
+**Captions are now set to `Mon-Thu 9a-7p | Fri 9a-6p ET`** across funnels, funnel thank-you
+pages and core pages (set 2026-12-15). Before that `Mon-Fri 9a-7p ET` (2026-12-07),
+and before that `Available 24/7` (overnight-coverage test), and before that
 `Mon-Fri 9-6 ET`.
 
 To change it again, set `SET_TO` to the new text and run the script, then re-run

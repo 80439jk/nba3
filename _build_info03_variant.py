@@ -91,8 +91,9 @@ LANDING_EDITS = [
 # Owner, Dec 14: the two lines under the button on every step after the landing page.
 OLD_NOTES = ('<p class="security-note">No credit check. No commitment. Just a free phone call.</p>',
              '<p class="security-note">Your information is secure and will only be used to help identify assistance options for your call.</p>')
-NOTES = ('        <p class="security-note">No commitment. Just a free phone call.</p>\n'
-         '        <p class="security-note">Your info is private and secure.</p>')
+# Owner, Dec 15: private-and-secure line first, in bold.
+NOTES = ('        <p class="security-note"><strong>Your info is private and secure.</strong></p>\n'
+         '        <p class="security-note">No commitment. Just a free phone call.</p>')
 
 EMAIL_CONSENT = ('By providing your email address, you agree that National Benefit Alliance may send you emails '
                  'regarding your inquiry, available assistance options, and related services. You may '
@@ -156,6 +157,34 @@ STEP4_EDITS = [
 # The three badges that repeated the trust row are removed; BBB Accredited stays.
 BADGE_LABELS = ["No Cost To Call", "No SSN Needed", "Private &amp; Confidential"]
 
+
+# Owner, Dec 15: one headline and subtitle per step, matching the one field each step asks for.
+HEADLINES = {
+    "step-1-dob-citizen": [
+        ("<title>Step 2: Basic Information \u2014 National Benefit Alliance</title>",
+         "<title>Step 1: Date of Birth - National Benefit Alliance</title>"),
+        ('<h1 class="form-title">Your Basic Information</h1>\n      <p class="form-subtitle">A few basics so your case manager doesn\'t waste your time.</p>',
+         '<h1 class="form-title">Let\'s start with your date of birth</h1>\n      <p class="form-subtitle">Age determines eligibility for some assistance options.</p>'),
+    ],
+    "step-2-address": [
+        ("<title>Step 3: Your Address \u2014 National Benefit Alliance</title>",
+         "<title>Step 2: ZIP Code - National Benefit Alliance</title>"),
+        ('<h1 class="form-title">Where Do You Live?</h1>\n      <p class="form-subtitle">Options change by city and ZIP. We never ask for your SSN.</p>',
+         '<h1 class="form-title">What\'s your ZIP code?</h1>\n      <p class="form-subtitle">Options vary by geographic area.</p>'),
+    ],
+    "step-4-email": [
+        ("<title>Step 4: Email Address - National Benefit Alliance</title>",
+         "<title>Step 3: Email Address - National Benefit Alliance</title>"),
+        ('<h1 class="form-title">Email Address</h1>\n',
+         '<h1 class="form-title">Almost done: your email</h1>\n      <p class="form-subtitle">We will never email you without your permission.</p>\n'),
+    ],
+    "step-4-contact": [
+        ("<title>Step 5: Contact Information \u2014 National Benefit Alliance</title>",
+         "<title>Step 4: Name and Phone - National Benefit Alliance</title>"),
+        ('<h1 class="form-title">Contact Information</h1>\n      <p class="form-subtitle">Next screen: your reference number and a direct line to a real person.</p>',
+         '<h1 class="form-title">Last step, then a direct line to a real person</h1>\n      <p class="form-subtitle">We will only call you with your consent.</p>'),
+    ],
+}
 
 def swap(text, old, new, page, expect=1):
     n = text.count(old)
@@ -311,6 +340,12 @@ def main():
         p = DST / nm / "index.html"
         t = p.read_text(encoding="utf-8")
         t = swap(t, "        " + OLD_NOTES[0] + "\n        " + OLD_NOTES[1], NOTES, nm)
+        p.write_text(t, encoding="utf-8")
+    for nm, edits in HEADLINES.items():
+        p = DST / nm / "index.html"
+        t = p.read_text(encoding="utf-8")
+        for o, n in edits:
+            t = swap(t, o, n, nm)
         p.write_text(t, encoding="utf-8")
     pages = sorted(DST.rglob("index.html"))
 

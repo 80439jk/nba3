@@ -6,6 +6,8 @@ info/03 is info/02 with a new LANDING PAGE copy (the blueprint copy: new headlin
 subhead, tile helper, trust row, intro, What One Call Can Cover), and (owner, Dec 12)
 email and phone collected on separate steps with the new consent wording. The split is
 for info/03 ONLY. info/02 and its clones keep email and phone on one step.
+Also info/03 ONLY (owner, Dec 14): no citizenship, ZIP only (no street or city), and the
+income and employment page is replaced by the email page.
 
 What it does
   1. Deletes info/03 and copies info/02 -> info/03 fresh (info/03/README.md is kept).
@@ -13,8 +15,9 @@ What it does
   2. Repoints internal funnel paths /info/02/ -> /info/03/.
   3. Sets landing_page: 'info02' -> 'info03' (the A/B readout in leads).
   4. Applies the landing copy edits to info/03/index.html only.
-  5. Splits email and phone: adds step-4-email/ (built from step 3's page) between
-     step 3 and step-4-contact/, and removes email and last name from step-4-contact/.
+  5. Shortens the steps: removes citizenship from step 1, and street and city from step 2.
+  6. Splits email and phone: step-4-email/ (built from step 3's page) takes the place of
+     step-3-income-employ/, which is deleted. Removes email and last name from step-4-contact/.
 
 Not changed, on purpose:
   - info/02 and its generated clones (bg1, oa1, yt1, fb01). Nothing outside info/03.
@@ -22,7 +25,8 @@ Not changed, on purpose:
     (header 1-813-556-9954, thank-you 1-813-560-8063, shared popup 1-813-556-9953),
     so no new Call Conversion is needed.
   - GTM, dataLayer, ty-call-btn, honeypot, time-trap, TrustedForm. The lead payload keeps the
-    same keys; `last_name` is sent blank because the field was removed.
+    same keys; `last_name`, `citizenship`, `street_address`, `city`, `annual_income` and
+    `employment_status` are sent blank because the fields were removed.
 
 Every edit must apply exactly as many times as expected, or the script stops.
 Usage:  python3 _build_info03_variant.py
@@ -99,24 +103,24 @@ EMAIL_TEST = ("/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/.test(e) && "
               "!e.includes('..') && !e.includes('.@') && !e.includes('@.') && !e.startsWith('.')")
 
 
-def progress(old_n, old_pct, new_n, new_pct):
-    """Step label, percent label and bar width, as (old, new) edits."""
-    return [
-        (f'<span class="progress-row__left">Step {old_n} of 4</span>', f'<span class="progress-row__left">Step {new_n} of 5</span>'),
-        (f'<span class="progress-row__right">{old_pct}% complete</span>', f'<span class="progress-row__right">{new_pct}% complete</span>'),
-        (f'<div class="progress-fill" style="width: {old_pct}%;"></div>', f'<div class="progress-fill" style="width: {new_pct}%;"></div>'),
-    ]
-
-
-STEP1_EDITS = progress(1, 25, 1, 20)
-STEP2_EDITS = progress(2, 50, 2, 40)
-STEP3_EDITS = progress(3, 75, 3, 60) + [
-    ("window.location.href = '/info/03/step-4-contact/';", "window.location.href = '/info/03/step-4-email/';"),
+# info/02 already says "Step N of 4" with 25/50/75/100, so the step labels need no edits.
+STEP1_EDITS = [
+    ("    restoreField('citizenship');\n", ""),
+    ("      const cit = document.getElementById('citizenship');\n", ""),
+    ("      if (!cit.value) { showError(cit, 'Please select your citizenship status'); valid = false; }\n", ""),
+    ("dobDisplay: dob.value, citizenship: cit.value });", "dobDisplay: dob.value });"),
+]
+STEP2_EDITS = [
+    ("    ['streetAddress','city','zip'].forEach(restoreField);", "    restoreField('zip');"),
+    ("      const street = document.getElementById('streetAddress');\n      const city = document.getElementById('city');\n", ""),
+    ("      if (!street.value.trim()) { showError(street, 'Please enter your street address'); valid = false; }\n"
+     "      if (!city.value.trim()) { showError(city, 'Please enter your city'); valid = false; }\n", ""),
+    ("saveFunnelData({ streetAddress: street.value.trim(), city: city.value.trim(), zip: zip.value });",
+     "saveFunnelData({ zip: zip.value });"),
+    ("window.location.href = '/info/03/step-3-income-employ/';", "window.location.href = '/info/03/step-4-email/';"),
 ]
 
 STEP4_EDITS = [
-    ('<title>Step 5: Contact Information', '<title>Step 6: Contact Information'),
-    ('<span class="progress-row__left">Step 4 of 4</span>', '<span class="progress-row__left">Step 5 of 5</span>'),
     ('<a href="/info/03/step-3-income-employ/" class="btn btn-back">', '<a href="/info/03/step-4-email/" class="btn btn-back">'),
     # The phone consent wording says clicking "Continue", so the button must say Continue.
     ('id="submitBtn">Finish — Get My Reference Number</button>', 'id="submitBtn">Continue</button>'),
@@ -133,6 +137,14 @@ STEP4_EDITS = [
      "      if (!valid) return;\n      if (!savedEmailValid()) { location.replace('/info/03/step-4-email/'); return; }\n\n"
      "      // Save final fields (email was saved on the email step)\n"),
     ("        lastName: lastName.value.trim(),\n        email: email.value.trim(),\n", ""),
+    # Not collected on info/03. nba_funnel is shared by every NBA funnel in the same tab, so
+    # always post these blank: an answer saved on info/02 must not end up in an info/03 lead.
+    ("        citizenship: data.citizenship || '',\n        street_address: data.streetAddress || '',\n"
+     "        city: data.city || '',\n",
+     "        // Not collected on info/03: always blank, even if another funnel saved them in this tab.\n"
+     "        citizenship: '',\n        street_address: '',\n        city: '',\n"),
+    ("        annual_income: data.annualIncome || '',\n        employment_status: data.employmentStatus || '',\n",
+     "        annual_income: '',\n        employment_status: '',\n"),
 ]
 
 # The three badges that repeated the trust row are removed; BBB Accredited stays.
@@ -158,16 +170,21 @@ def swap_between(text, start, end, new, page):
 
 
 def build_split():
-    """Email on its own step, then first name + phone. info/03 only."""
+    """Date of birth, ZIP, email, then first name + phone. info/03 only."""
     def page(name):
         return DST / name / "index.html"
 
-    step3 = page("step-3-income-employ").read_text(encoding="utf-8")   # before its own edits
+    step3 = page("step-3-income-employ").read_text(encoding="utf-8")   # template for the email page
+    shutil.rmtree(page("step-3-income-employ").parent)
     contact = page("step-4-contact").read_text(encoding="utf-8")
 
-    for name, edits in (("step-1-dob-citizen", STEP1_EDITS), ("step-2-address", STEP2_EDITS),
-                        ("step-3-income-employ", STEP3_EDITS)):
+    # --- step 1: date of birth only. step 2: ZIP only. ---
+    group = '        <div class="form-group">\n          <label for="'
+    for name, edits, fields in (("step-1-dob-citizen", STEP1_EDITS, (("citizenship", '        <div class="form-actions">'),)),
+                                ("step-2-address", STEP2_EDITS, (("streetAddress", group + 'city"'), ("city", group + 'zip"')))):
         t = page(name).read_text(encoding="utf-8")
+        for field, end in fields:
+            t = swap_between(t, group + field + '"', end, "", name)
         for old, new in edits:
             t = swap(t, old, new, name)
         page(name).write_text(t, encoding="utf-8")
@@ -187,9 +204,7 @@ def build_split():
     e = swap(e, "  .how-grid {\n    grid-template-columns: 1fr;\n  }\n}\n\n  </style>",
              "  .how-grid {\n    grid-template-columns: 1fr;\n  }\n\n" + phone_css + "}\n\n  </style>", nm)
     e = swap(e, "<title>Step 4: Household & Income — National Benefit Alliance</title>",
-             "<title>Step 5: Email Address - National Benefit Alliance</title>", nm)
-    for old, new in progress(3, 75, 4, 80):
-        e = swap(e, old, new, nm)
+             "<title>Step 4: Email Address - National Benefit Alliance</title>", nm)
     e = swap_between(e, '<h1 class="form-title">', '        <div class="form-actions">', f'''<h1 class="form-title">Email Address</h1>
 
       <form id="stepEmailForm" novalidate>
@@ -205,7 +220,6 @@ def build_split():
         </div>
 
 ''', nm)
-    e = swap(e, '<a href="/info/03/step-2-address/" class="btn btn-back">', '<a href="/info/03/step-3-income-employ/" class="btn btn-back">', nm)
     e = swap_between(e, "  document.addEventListener('DOMContentLoaded', function() {\n    restoreField('annualIncome');",
                      "      window.location.href = '/info/03/step-4-contact/';",
                      "  // Email is kept in sessionStorage (nba_funnel.email), never in the URL.\n"
@@ -281,7 +295,9 @@ def main():
         t = p.read_text(encoding="utf-8")
         if "/info/02" in t or "'info02'" in t:
             sys.exit(f"STOP: {p.relative_to(ROOT)} still points at info/02")
-    print(f"info/03 built: {len(pages)} pages, landing copy and email/phone split applied.")
+        if "step-3-income-employ" in t:
+            sys.exit(f"STOP: {p.relative_to(ROOT)} still points at the removed income page")
+    print(f"info/03 built: {len(pages)} pages, landing copy, shorter steps and email/phone split applied.")
 
 
 if __name__ == "__main__":

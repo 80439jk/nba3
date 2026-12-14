@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Step 6: Contact Information — National Benefit Alliance</title>
+  <title>Step 5: Contact Information — National Benefit Alliance</title>
   <meta name="robots" content="noindex, nofollow" />
   <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -1349,7 +1349,7 @@ main {
     <div class="form-card">
       <div class="progress-container">
         <div class="progress-row">
-          <span class="progress-row__left">Step 5 of 5</span>
+          <span class="progress-row__left">Step 4 of 4</span>
           <span class="progress-row__right">100% complete</span>
         </div>
         <div class="progress-bar">
@@ -1583,12 +1583,13 @@ document.addEventListener('DOMContentLoaded', function() {
         transaction_id: data.transaction_id || '',
         state: data.state || '',
         dob: dobFormatted,
-        citizenship: data.citizenship || '',
-        street_address: data.streetAddress || '',
-        city: data.city || '',
+        // Not collected on info/03: always blank, even if another funnel saved them in this tab.
+        citizenship: '',
+        street_address: '',
+        city: '',
         zip: data.zip || '',
-        annual_income: data.annualIncome || '',
-        employment_status: data.employmentStatus || '',
+        annual_income: '',
+        employment_status: '',
         first_name: data.firstName || '',
         last_name: data.lastName || '',
         email: data.email || '',

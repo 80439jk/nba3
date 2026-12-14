@@ -1392,7 +1392,7 @@ main {
 
         <div class="form-actions">
           <a href="/info/03/step-4-email/" class="btn btn-back">Back</a>
-          <button type="submit" class="btn btn-next" id="submitBtn">Continue</button>
+          <button type="submit" class="btn btn-next" id="submitBtn" disabled>Continue</button>
         </div>
         <p class="security-note" id="processingNote" style="display:none;">Saving your details. This can take up to 30 seconds.</p>
         <p class="security-note">No credit check. No commitment. Just a free phone call.</p>
@@ -1536,6 +1536,11 @@ document.addEventListener('DOMContentLoaded', function() {
     ['firstName','phone'].forEach(restoreField);
     const d = getFunnelData();
     if (d.tcpaConsent) document.getElementById('tcpaConsent').checked = true;
+    const consentBox = document.getElementById('tcpaConsent');
+    const submitBtnEl = document.getElementById('submitBtn');
+    const syncSubmit = function() { submitBtnEl.disabled = !consentBox.checked; };
+    consentBox.addEventListener('change', syncSubmit);
+    syncSubmit();
 
     // Timestamp for bot time-trap detection
     sessionStorage.setItem('nba_form_shown', String(Date.now()));

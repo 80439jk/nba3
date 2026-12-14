@@ -89,7 +89,7 @@ LANDING_EDITS = [
 # ---- Email / phone split (owner, Dec 11-12). Consent text is the owner's legal wording,
 # word for word. Do not edit it for style. The phone text names the "Continue" button. ----
 EMAIL_CONSENT = ('By providing your email address, you agree that National Benefit Alliance may send you emails '
-                 'regarding your inquiry, available utility assistance options, and related services. You may '
+                 'regarding your inquiry, available assistance options, and related services. You may '
                  'unsubscribe from marketing emails at any time. See our <a href="/privacy/" target="_blank">Privacy Policy</a>.')
 PHONE_CONSENT = ('By checking this box and clicking "Continue," I provide my electronic signature and expressly consent '
                  'to receive marketing calls and text messages from National Benefit Alliance at the telephone number '
@@ -255,6 +255,15 @@ def build_split():
             <label for="tcpaConsent" class="tcpa-label">I agree to receive the calls and text messages described above.</label>
           </div>
 ''', nm)
+    # Owner, Dec 14: the button stays grayed out until the consent box is checked.
+    t = swap(t, 'id="submitBtn">Continue</button>', 'id="submitBtn" disabled>Continue</button>', nm)
+    t = swap(t, "    if (d.tcpaConsent) document.getElementById('tcpaConsent').checked = true;\n",
+             "    if (d.tcpaConsent) document.getElementById('tcpaConsent').checked = true;\n"
+             "    const consentBox = document.getElementById('tcpaConsent');\n"
+             "    const submitBtnEl = document.getElementById('submitBtn');\n"
+             "    const syncSubmit = function() { submitBtnEl.disabled = !consentBox.checked; };\n"
+             "    consentBox.addEventListener('change', syncSubmit);\n"
+             "    syncSubmit();\n", nm)
     page(nm).write_text(t, encoding="utf-8")
 
 

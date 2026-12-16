@@ -102,9 +102,9 @@ SOURCES = {
     'oa1': {
         'label': 'OpenAI',
         # OpenAI uses one line on every call button and in the popup.
-        'funnel_tel': 'tel:+12394569477', 'funnel_num': '1-239-456-9477',
-        'thanks_tel': 'tel:+12394569477', 'thanks_num': '1-239-456-9477',
-        'popup_tel': 'tel:+12394569477',  'popup_num': '1-239-456-9477',
+        'funnel_tel': 'tel:+18135569954', 'funnel_num': '1-813-556-9954',
+        'thanks_tel': 'tel:+18135608063', 'thanks_num': '1-813-560-8063',
+        'popup_tel': 'tel:+18135569953',  'popup_num': '1-813-556-9953',
         'landing_page': 'oa1',
         'openai': True,
     },
@@ -186,8 +186,11 @@ def build(name, cfg):
                 popup_tag + '  <script src="/info/%s/oa-track.js" defer></script>\n' % name,
                 1)
 
+        # Dec 16: oa1 now prints the info/02 CallTools lines (Jonathan's Caliber tag maps them),
+        # so a source's own numbers are allowed on its pages.
+        own = {cfg[k] for k in ('funnel_tel', 'funnel_num', 'thanks_tel', 'thanks_num', 'popup_tel', 'popup_num')}
         for bad in FORBIDDEN:
-            if bad in s:
+            if bad in s and bad not in own:
                 sys.exit('LEFTOVER source string %r in %s/%s' % (bad, name, rel))
 
         # Per-page phone assertion. The rule counts above only prove a rule

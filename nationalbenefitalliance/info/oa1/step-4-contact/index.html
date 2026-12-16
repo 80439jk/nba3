@@ -1530,6 +1530,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+  <script src="/js/lead-key.js?v=1"></script>
   <script>
   // Phone formatting
   document.getElementById('phone').addEventListener('input', function() {
@@ -1654,7 +1655,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const res = await fetch('https://quhxbgsgtfvrasyjvaba.supabase.co/functions/v1/submit-lead', {
           method: 'POST',
           headers: {
-            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1aHhiZ3NndGZ2cmFzeWp2YWJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxNTExMDUsImV4cCI6MjA5MDcyNzEwNX0.su7odHmJvnbKVTwtH5wWDpfapk186AIWSOqYP3cSucw',
+            'Authorization': 'Bearer ' + window.NBA_LEAD_KEY,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify(payload),

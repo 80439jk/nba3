@@ -2,7 +2,7 @@
  * OpenAI-source funnel conversion tracking.
  *
  * Fires the OpenAI "registration_completed" conversion whenever a visitor
- * clicks an OpenAI call button (tel:+12394569477). This is a PASSIVE listener:
+ * clicks an OpenAI call button (tel:+18135569954). This is a PASSIVE listener:
  * it never calls preventDefault / stopPropagation, so the phone dials normally
  * and nothing about the link's native behavior changes.
  *
@@ -13,7 +13,7 @@
  * (tel:+18006058906) is intentionally ignored.
  */
 (function () {
-  var OPENAI_TEL = 'tel:+12394569477';
+  var OPENAI_TEL = 'tel:+18135569954';
   document.addEventListener('click', function (e) {
     var a = (e.target && e.target.closest) ? e.target.closest('a[href^="tel:"]') : null;
     if (!a) return;

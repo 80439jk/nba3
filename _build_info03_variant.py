@@ -44,6 +44,7 @@ DST = ROOT / "nationalbenefitalliance" / "info" / "03"
 GLOBAL_EDITS = [
     ("/info/02/", "/info/03/"),
     ("landing_page: 'info02'", "landing_page: 'info03'"),
+    ("landing_page_id: 'nba-info-02'", "landing_page_id: 'nba-info-03'"),
     ("GOVERNMENT DISCLOSURE BAR — info/02 only.", "GOVERNMENT DISCLOSURE BAR — info/03 (A/B clone of info/02)."),
 ]
 
@@ -352,7 +353,7 @@ def main():
     # Safety: nothing left pointing at info/02, and info/03 posts its own landing_page.
     for p in pages:
         t = p.read_text(encoding="utf-8")
-        if "/info/02" in t or "'info02'" in t:
+        if "/info/02" in t or "'info02'" in t or "'nba-info-02'" in t:
             sys.exit(f"STOP: {p.relative_to(ROOT)} still points at info/02")
         if "step-3-income-employ" in t:
             sys.exit(f"STOP: {p.relative_to(ROOT)} still points at the removed income page")

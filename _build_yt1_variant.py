@@ -81,6 +81,8 @@ RULES = [
     ('popup src',       '/info/popup.js',           '/info/yt1/popup.js',    True),
     # Backend identifier, so leads are separable in Supabase / CallTools.
     ('landing_page',    "landing_page: 'info02'",   "landing_page: 'yt1'",   True),
+    # Short fixed page id sent next to landing_page.
+    ('landing_page_id', "landing_page_id: 'nba-info-02'", "landing_page_id: 'nba-info-yt1'", True),
 ]
 
 # Nothing from the Google funnel may survive in the clone.
@@ -90,6 +92,7 @@ FORBIDDEN = [
     'tel:+18135608063', '1-813-560-8063',
     'tel:+18135569953', '1-813-556-9953',   # shared popup line
     "landing_page: 'info02'", "landing_page: 'apply2'",
+    "landing_page_id: 'nba-info-02'",
 ]
 
 

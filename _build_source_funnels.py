@@ -81,6 +81,7 @@ FORBIDDEN = [
     'tel:+18135608063', '1-813-560-8063',      # completed-funnel line
     'tel:+18135569953', '1-813-556-9953',      # shared popup line
     "landing_page: 'info02'", "landing_page: 'apply2'",
+    "landing_page_id: 'nba-info-02'",
 ]
 
 # The main-site line in every funnel footer. Allowed on every page.
@@ -136,6 +137,9 @@ def rules(name, cfg):
         ('popup src',         '/info/popup.js',       '/info/%s/popup.js' % name,  True),
         ('landing_page',      "landing_page: 'info02'",
                               "landing_page: '%s'" % cfg['landing_page'],          True),
+        # Short fixed page id sent next to landing_page (Caliber stores landing_page as the full URL).
+        ('landing_page_id',   "landing_page_id: 'nba-info-02'",
+                              "landing_page_id: 'nba-info-%s'" % name,             True),
     ]
 
 

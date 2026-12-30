@@ -43,8 +43,11 @@ re-run. Do not hand-edit them.
 
 RUN
 ---
-    python3 _build_source_funnels.py            # all (bg1, oa1, fb01)
+    python3 _build_source_funnels.py            # all (bg1, bg3, oa1, fb01)
     python3 _build_source_funnels.py bg1        # just one
+
+bg3 (Bing, added 2026-12-29) is the Bing copy of info/03, the A/B landing variant:
+same phone lines as bg1, but built from info/03 (its config sets 'src' and 'pages').
 
 fb01 (Meta, added 2026-10-19) is a pure phone/path swap like bg1: the Meta pixel
 lives in GTM, so there is no page code.
@@ -57,7 +60,6 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(ROOT, 'nationalbenefitalliance')
-SRC = os.path.join(SITE, 'info', '02')
 SRC_POPUP = os.path.join(SITE, 'info', 'popup.js')
 
 # OpenAI vendor code (pixel block + oa-track.js), saved verbatim from the retired
@@ -74,14 +76,19 @@ PAGES = [
     'thank-you-2/index.html',
 ]
 
+# info/03 has its email page in place of the income page.
+PAGES_03 = ['step-4-email/index.html' if p == 'step-3-income-employ/index.html' else p
+            for p in PAGES]
+
 # Strings that identify the Google funnel. None may survive in a clone.
 FORBIDDEN = [
-    '/info/02/', '/apply/2/',
+    '/info/02/', '/info/03/', '/apply/2/',
     'tel:+18135569954', '1-813-556-9954',      # started-funnel line
     'tel:+18135608063', '1-813-560-8063',      # completed-funnel line
     'tel:+18135569953', '1-813-556-9953',      # shared popup line
     "landing_page: 'info02'", "landing_page: 'apply2'",
     "landing_page_id: 'nba-info-02'",
+    "landing_page: 'info03'", "landing_page_id: 'nba-info-03'",
 ]
 
 # The main-site line in every funnel footer. Allowed on every page.
@@ -98,6 +105,16 @@ SOURCES = {
         'thanks_tel': 'tel:+12394809438', 'thanks_num': '1-239-480-9438',
         'popup_tel': 'tel:+16452389372',  'popup_num': '1-645-238-9372',
         'landing_page': 'bg1',
+        'openai': False,
+    },
+    'bg3': {
+        'label': 'Bing copy of info/03',
+        'src': '03', 'pages': PAGES_03,
+        # Same three Bing lines as bg1.
+        'funnel_tel': 'tel:+12394809440', 'funnel_num': '1-239-480-9440',
+        'thanks_tel': 'tel:+12394809438', 'thanks_num': '1-239-480-9438',
+        'popup_tel': 'tel:+16452389372',  'popup_num': '1-645-238-9372',
+        'landing_page': 'bg3',
         'openai': False,
     },
     'oa1': {
@@ -128,17 +145,18 @@ PLACEHOLDER_TELS = {'tel:+15555550101', 'tel:+15555550102', 'tel:+15555550103'}
 
 def rules(name, cfg):
     """(label, old, new, required) — order is safe: no old is a substring of another."""
+    src = cfg.get('src', '02')
     return [
-        ('nav path',          '/info/02/',            '/info/%s/' % name,          True),
+        ('nav path',          '/info/%s/' % src,      '/info/%s/' % name,          True),
         ('funnel tel',        'tel:+18135569954',     cfg['funnel_tel'],           True),
         ('funnel display',    '1-813-556-9954',       cfg['funnel_num'],           True),
         ('thank-you tel',     'tel:+18135608063',     cfg['thanks_tel'],           True),
         ('thank-you display', '1-813-560-8063',       cfg['thanks_num'],           True),
         ('popup src',         '/info/popup.js',       '/info/%s/popup.js' % name,  True),
-        ('landing_page',      "landing_page: 'info02'",
+        ('landing_page',      "landing_page: 'info%s'" % src,
                               "landing_page: '%s'" % cfg['landing_page'],          True),
         # Short fixed page id sent next to landing_page (Caliber stores landing_page as the full URL).
-        ('landing_page_id',   "landing_page_id: 'nba-info-02'",
+        ('landing_page_id',   "landing_page_id: 'nba-info-%s'" % src,
                               "landing_page_id: 'nba-info-%s'" % name,             True),
     ]
 
@@ -154,6 +172,8 @@ def openai_extras():
 
 def build(name, cfg):
     dst = os.path.join(SITE, 'info', name)
+    src_dir = os.path.join(SITE, 'info', cfg.get('src', '02'))
+    pages = cfg.get('pages', PAGES)
     if os.path.isdir(dst):
         shutil.rmtree(dst)
     os.makedirs(dst)
@@ -165,8 +185,8 @@ def build(name, cfg):
     if cfg['openai']:
         pixel, tracker = openai_extras()
 
-    for rel in PAGES:
-        src = os.path.join(SRC, rel)
+    for rel in pages:
+        src = os.path.join(src_dir, rel)
         if not os.path.exists(src):
             sys.exit('MISSING SOURCE: %s' % src)
         with open(src, encoding='utf-8') as f:
@@ -241,7 +261,7 @@ def build(name, cfg):
             f.write(tracker)
 
     extra = ' + oa-track.js' if cfg['openai'] else ''
-    print('  info/%s  (%s): %d pages + popup.js%s' % (name, cfg['label'], len(PAGES), extra))
+    print('  info/%s  (%s): %d pages + popup.js%s' % (name, cfg['label'], len(pages), extra))
     print('    substitutions: %s'
           % ', '.join('%s=%d' % (k, v) for k, v in counts.items()))
     if PLACEHOLDER_TELS & {cfg['funnel_tel'], cfg['thanks_tel'], cfg['popup_tel']}:
@@ -253,10 +273,10 @@ def main():
     for name in wanted:
         if name not in SOURCES:
             sys.exit('unknown source %r; known: %s' % (name, ', '.join(SOURCES)))
-    print('Building source funnels from info/02 …\n')
+    print('Building source funnels …\n')
     for name in wanted:
         build(name, SOURCES[name])
-    print('\nDone. Point Bing ads at /info/bg1/, OpenAI ads at /info/oa1/ and Meta ads at /info/fb01/.')
+    print('\nDone. Point Bing ads at /info/bg1/ (or /info/bg3/ for the info/03 test), OpenAI ads at /info/oa1/ and Meta ads at /info/fb01/.')
 
 
 if __name__ == '__main__':
